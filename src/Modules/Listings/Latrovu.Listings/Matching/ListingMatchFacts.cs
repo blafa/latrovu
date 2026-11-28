@@ -25,7 +25,9 @@ public static class ListingMatchFacts
             Number(data, "size.livingAreaM2"),
             Text(data, "availability.availableFrom"),
             Text(data, "title"),
-            Text(data, "location.city"));
+            Text(data, "location.city"),
+            ListingFeatureFacts.Present(data),
+            ListingFeatureFacts.Denied(data));
     }
 
     private static string? Text(JsonObject data, string path) =>

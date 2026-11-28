@@ -5,11 +5,12 @@ using Latrovu.BuildingBlocks.Ai;
 
 namespace Latrovu.Searches.Infrastructure;
 
-public sealed class SearchInterpreter(ILlmClient llm, ILogger<SearchInterpreter> logger) : ISearchInterpreter
+public sealed class SearchInterpreter(ILlmClient llm, TimeProvider timeProvider, ILogger<SearchInterpreter> logger) : ISearchInterpreter
 {
     private const string FallbackLanguage = "en";
     private const int LanguageCodeLength = 2;
     private const int ShortMessageLength = 20;
+    private const string IsoDate = "yyyy-MM-dd";
 
     private const string SystemPrompt = """
         You process messages from people looking for a flat or house in Switzerland. Messages can be in any language,
@@ -29,7 +30,11 @@ public sealed class SearchInterpreter(ILlmClient llm, ILogger<SearchInterpreter>
           and stop use the exact name of the affected existing search.
         - criteria: the complete criteria after this message. For update: the existing criteria with the changes.
           offerType rent or sale (null if not said), prices in CHF per month for rent and total for sale,
-          availableFrom as ISO date or a short phrase.
+          availableFrom as ISO date or a short phrase. A month or date without a year means its next occurrence after
+          "Today" (in November, "from March" is March of next year).
+          mustHaves: only features the person clearly requires, as keys from the allowed list. A pet the person brings
+          (cat, dog, "Katze", "chien") means petsAllowed; balcony, terrace or loggia wishes mean balcony; a lift means
+          elevator; a parking space or garage means parking. Wishes that fit no key go into notes.
           places: every place the person mentions, anywhere in Switzerland, one entry each:
             name: the place itself in its usual local spelling ("Kreis 3", "Länggasse", "Genève", "Zürichsee", "8003").
             within: a larger place the person names with it, e.g. "Länggasse in Bern" gives within "Bern"; else null.
@@ -62,7 +67,7 @@ public sealed class SearchInterpreter(ILlmClient llm, ILogger<SearchInterpreter>
         return answer is null ? null : Parse(answer);
     }
 
-    private static string UserContent(string text, IReadOnlyList<Search> existingSearches)
+    private string UserContent(string text, IReadOnlyList<Search> existingSearches)
     {
         JsonArray existing = new(existingSearches
             .Where(search => search.IsOpen)
@@ -78,7 +83,7 @@ public sealed class SearchInterpreter(ILlmClient llm, ILogger<SearchInterpreter>
         string answerLanguage = text.Trim().Length < ShortMessageLength && knownLanguage is not null
             ? $"Answer language: {knownLanguage}\n\n"
             : string.Empty;
-        return $"{answerLanguage}Existing searches:\n{existing.ToJsonString(WebJson)}\n\nMessage:\n{text}";
+        return $"Today: {DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime).ToString(IsoDate, System.Globalization.CultureInfo.InvariantCulture)}\n\n{answerLanguage}Existing searches:\n{existing.ToJsonString(WebJson)}\n\nMessage:\n{text}";
     }
 
     private SearchInterpretation? Parse(string answer)
@@ -89,13 +94,14 @@ public sealed class SearchInterpreter(ILlmClient llm, ILogger<SearchInterpreter>
             return null;
         }
 
+        string criteria = SearchCriteriaNormalizer.Normalize(root["criteria"]?.ToJsonString() ?? "{}", DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime));
         return new SearchInterpretation(
             NormalizeLanguage(root["language"]?.GetValue<string>()),
             action,
             root["searchName"]?.GetValue<string>(),
-            root["criteria"]?.ToJsonString() ?? "{}",
+            criteria,
             root["summary"]?.GetValue<string>() ?? string.Empty,
-            RefinementFilter.Keep(ParseRefinements(root["refinements"] as JsonArray), root["criteria"]?.ToJsonString() ?? "{}"),
+            RefinementFilter.Keep(ParseRefinements(root["refinements"] as JsonArray), criteria),
             ParsePlaces(root["criteria"]?["places"] as JsonArray),
             root["appliesToAll"]?.GetValue<bool>() ?? false);
     }

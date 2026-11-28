@@ -19,29 +19,29 @@ public sealed class SearchStore(NpgsqlDataSource dataSource, IOutbox outbox) : I
         FROM searches s
         WHERE s.status = 'active' AND s.area IS NOT NULL
           AND ST_Covers(s.area, ST_SetSRID(ST_MakePoint($1, $2), 2056))
-          AND {SearchCriteria.Condition("$3::text", "$4::numeric", "$5::numeric", "$6::numeric")}
+          AND {SearchCriteria.Condition("$3::text", "$4::numeric", "$5::numeric", "$6::numeric", "$8::text[]", "$9::text[]")}
           AND NOT EXISTS (SELECT 1 FROM search_alerts a WHERE a.search_id = s.id AND a.listing_id = $7)
         """;
 
     private static readonly string CandidatesSql = $"""
         SELECT m.listing_id, ST_X(m.location), ST_Y(m.location), m.location_precision, m.offer_type, m.rooms, m.price_chf,
-               m.living_area_m2, m.available_from, m.title, m.city
+               m.living_area_m2, m.available_from, m.title, m.city, m.features, m.denied_features
         FROM matchable_listings m
         JOIN searches s ON s.id = $1
         WHERE s.area IS NOT NULL AND ST_Covers(s.area, m.location)
-          AND {SearchCriteria.Condition("m.offer_type", "m.rooms", "m.price_chf", "m.living_area_m2")}
+          AND {SearchCriteria.Condition("m.offer_type", "m.rooms", "m.price_chf", "m.living_area_m2", "m.features", "m.denied_features")}
           AND NOT EXISTS (SELECT 1 FROM search_alerts a WHERE a.search_id = s.id AND a.listing_id = m.listing_id)
         ORDER BY m.updated_at DESC
         LIMIT $2
         """;
 
     private const string SaveCandidateSql = """
-        INSERT INTO matchable_listings (listing_id, location, location_precision, offer_type, rooms, price_chf, living_area_m2, available_from, title, city)
-        VALUES ($1, ST_SetSRID(ST_MakePoint($2, $3), 2056), $4, $5, $6, $7, $8, $9, $10, $11)
+        INSERT INTO matchable_listings (listing_id, location, location_precision, offer_type, rooms, price_chf, living_area_m2, available_from, title, city, features, denied_features)
+        VALUES ($1, ST_SetSRID(ST_MakePoint($2, $3), 2056), $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         ON CONFLICT (listing_id) DO UPDATE SET location = EXCLUDED.location, location_precision = EXCLUDED.location_precision,
             offer_type = EXCLUDED.offer_type, rooms = EXCLUDED.rooms, price_chf = EXCLUDED.price_chf,
             living_area_m2 = EXCLUDED.living_area_m2, available_from = EXCLUDED.available_from, title = EXCLUDED.title,
-            city = EXCLUDED.city, updated_at = now()
+            city = EXCLUDED.city, features = EXCLUDED.features, denied_features = EXCLUDED.denied_features, updated_at = now()
         """;
 
     private const string RemoveCandidateSql = "DELETE FROM matchable_listings WHERE listing_id = $1";
@@ -78,7 +78,7 @@ public sealed class SearchStore(NpgsqlDataSource dataSource, IOutbox outbox) : I
         FROM matchable_listings m
         JOIN searches s ON s.id = $1
         WHERE s.area IS NOT NULL AND ST_Covers(s.area, m.location)
-          AND {SearchCriteria.Condition("m.offer_type", "m.rooms", "m.price_chf", "m.living_area_m2")}
+          AND {SearchCriteria.Condition("m.offer_type", "m.rooms", "m.price_chf", "m.living_area_m2", "m.features", "m.denied_features")}
           AND EXISTS (SELECT 1 FROM search_alerts a WHERE a.search_id = s.id AND a.listing_id = m.listing_id)
         """;
 
@@ -126,6 +126,8 @@ public sealed class SearchStore(NpgsqlDataSource dataSource, IOutbox outbox) : I
         command.Parameters.Add(Nullable(listing.PriceChf, NpgsqlDbType.Numeric));
         command.Parameters.Add(Nullable(listing.LivingAreaM2, NpgsqlDbType.Numeric));
         command.Parameters.Add(new NpgsqlParameter { Value = listing.ListingId });
+        command.Parameters.Add(TextArray(listing.Features));
+        command.Parameters.Add(TextArray(listing.DeniedFeatures));
         return await ReadSearchesAsync(command, ct);
     }
 
@@ -185,6 +187,8 @@ public sealed class SearchStore(NpgsqlDataSource dataSource, IOutbox outbox) : I
         command.Parameters.Add(Nullable(listing.AvailableFrom, NpgsqlDbType.Text));
         command.Parameters.Add(Nullable(listing.Title, NpgsqlDbType.Text));
         command.Parameters.Add(Nullable(listing.City, NpgsqlDbType.Text));
+        command.Parameters.Add(TextArray(listing.Features));
+        command.Parameters.Add(TextArray(listing.DeniedFeatures));
         await command.ExecuteNonQueryAsync(ct);
     }
 
@@ -269,7 +273,9 @@ public sealed class SearchStore(NpgsqlDataSource dataSource, IOutbox outbox) : I
             await reader.IsDBNullAsync(7, ct) ? null : reader.GetDecimal(7),
             await reader.IsDBNullAsync(8, ct) ? null : reader.GetString(8),
             await reader.IsDBNullAsync(9, ct) ? null : reader.GetString(9),
-            await reader.IsDBNullAsync(10, ct) ? null : reader.GetString(10));
+            await reader.IsDBNullAsync(10, ct) ? null : reader.GetString(10),
+            await reader.IsDBNullAsync(11, ct) ? null : reader.GetFieldValue<string[]>(11),
+            await reader.IsDBNullAsync(12, ct) ? null : reader.GetFieldValue<string[]>(12));
 
     private static async Task<IReadOnlyList<Search>> ReadSearchesAsync(NpgsqlCommand command, CancellationToken ct)
     {
@@ -292,4 +298,7 @@ public sealed class SearchStore(NpgsqlDataSource dataSource, IOutbox outbox) : I
 
     private static NpgsqlParameter Nullable(object? value, NpgsqlDbType type) =>
         new() { Value = value ?? DBNull.Value, NpgsqlDbType = type };
+
+    private static NpgsqlParameter TextArray(IReadOnlyList<string>? values) =>
+        new() { Value = values is null ? DBNull.Value : values.ToArray(), NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Text };
 }

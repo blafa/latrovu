@@ -11,4 +11,6 @@ public sealed record ListingReadyForMatching(
     decimal? LivingAreaM2,
     string? AvailableFrom,
     string? Title,
-    string? City);
+    string? City,
+    IReadOnlyList<string>? Features = null,
+    IReadOnlyList<string>? DeniedFeatures = null);

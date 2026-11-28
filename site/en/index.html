@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>latrovu – One request. We do the rest.</title>
+    <title>latrovu – Stop searching. Just say it.</title>
     <meta name="description" content="Find or offer a home by email. No account, no app, in any language. Hosted in Switzerland.">
     <link rel="alternate" hreflang="de" href="https://latrovu.com/">
     <link rel="alternate" hreflang="fr" href="https://latrovu.com/fr/">
@@ -15,50 +15,91 @@
     <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<div class="page">
-    <header class="site-header">
-        <a class="brand" href="/en/" aria-label="latrovu home">
-            <img src="/assets/latrovu-symbol.svg" alt="" width="32" height="36">
-            <span class="brand-name">latrovu<span class="brand-dot">.</span></span>
-        </a>
-        <nav class="languages" aria-label="Language">
-            <a href="/" hreflang="de" lang="de">DE</a>
-            <a href="/fr/" hreflang="fr" lang="fr">FR</a>
-            <a href="/it/" hreflang="it" lang="it">IT</a>
-            <a href="/en/" hreflang="en" aria-current="page">EN</a>
-        </nav>
-    </header>
+<div class="hero-band">
+    <div class="page">
+        <header class="site-header">
+            <a class="brand" href="/en/" aria-label="latrovu home">
+                <img src="/assets/latrovu-symbol-on-dark.svg" alt="" width="32" height="36">
+                <span class="brand-name">latrovu<span class="brand-dot">.</span></span>
+            </a>
+            <nav class="languages" aria-label="Language">
+                <a href="/" hreflang="de" lang="de">DE</a>
+                <a href="/fr/" hreflang="fr" lang="fr">FR</a>
+                <a href="/it/" hreflang="it" lang="it">IT</a>
+                <a href="/en/" hreflang="en" aria-current="page">EN</a>
+            </nav>
+        </header>
+    </div>
+</div>
 
-    <main>
+<main class="home">
+    <section class="hero-band hero">
+        <div class="page">
         <div>
-            <h1>One request. We do the rest.</h1>
+            <h1>Stop searching. <span class="h1-accent">Just say it.</span></h1>
             <p class="lead">By email, no account, no app.</p>
         </div>
 
-        <div class="paths">
-            <section class="path" aria-labelledby="find">
-                <h2 id="find">Find a home</h2>
-                <p class="bubble bubble-seeker">3.5 rooms in Zurich, up to 2,400 francs, from March.</p>
-                <a class="demo-link" href="/en/beispiel/suchen/">See an example listing</a>
-                <div class="action">
+        <section class="story" aria-label="How latrovu works">
+            <div class="story-wish">
+                <div class="story-channels">
+                    <span class="story-label">Your wish by</span>
+                    <span class="channel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</span>
+                    <span class="channel"><img src="/assets/whatsapp-glyph-white.svg" alt="" width="17" height="17">WhatsApp <small>soon</small></span>
+                </div>
+                <p class="story-bubble">“From March I’m looking for a 3.5-room flat in Zurich, ideally District 3 or Albisrieden. Up to 2,500, with a balcony, and my cat is coming with me.”</p>
+                <div class="story-action">
                     <a class="button button-primary" href="mailto:suche@latrovu.com">Start your search</a>
                     <span>to suche@latrovu.com</span>
                 </div>
-            </section>
+            </div>
 
-            <section class="path" aria-labelledby="offer">
-                <h2 id="offer">Offer a home</h2>
-                <p class="bubble bubble-agent"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#file"></use></svg>Listing Zurich.pdf</p>
-                <a class="demo-link" href="/en/beispiel/anbieten/">See your listing page</a>
-                <div class="action">
-                    <a class="button button-secondary" href="mailto:inserat@latrovu.com">Send your listing</a>
+            <div class="story-hub">
+                <span class="hub-mark"><img src="/assets/latrovu-symbol-on-dark.svg" alt="latrovu" width="96" height="108"></span>
+            </div>
+
+            <div class="story-source">
+                <p class="source-kicker">Offering a home?</p>
+                <span class="doc" aria-hidden="true"><i></i><i></i><i></i><i></i><b>PDF</b></span>
+                <strong>PDF</strong>
+                <span class="source-note">from GARAIO REM, Rimo R5, Abacus, ImmoTop2, CASAONE – or your own design</span>
+                <div class="story-action">
+                    <a class="button button-on-dark" href="mailto:inserat@latrovu.com">Send your PDF</a>
                     <span>to inserat@latrovu.com</span>
+                    <a class="story-link" href="/en/beispiel/anbieten/">See your listing page</a>
                 </div>
-            </section>
-        </div>
+            </div>
 
+            <article class="story-result" aria-label="Example: a matching listing with questions and answers">
+                <div class="result-head">
+                    <span class="result-brand"><img src="/assets/latrovu-symbol-on-dark.svg" alt="" width="20" height="23">latrovu<span class="brand-dot">.</span></span>
+                    <span>New for you</span>
+                </div>
+                <div class="result-body">
+                    <div class="result-listing">
+                        <div class="result-photo" aria-hidden="true"></div>
+                        <p class="result-title">3.5-room flat, Albisrieden</p>
+                        <p>CHF 2,350 · 78 m² · Balcony · Cats allowed</p>
+                        <span class="booked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Viewing · Thu 18:00</span>
+                    </div>
+                    <div class="result-chat">
+                        <p class="chat-title">Questions? Answered right away.</p>
+                        <p class="ask">Is there a cellar?</p>
+                        <div class="answer"><img src="/assets/latrovu-symbol-on-dark.svg" alt="" width="16" height="18"><div>Yes, a private cellar.<small class="from-expose">from the listing</small></div></div>
+                        <p class="ask">Can I measure up beforehand?</p>
+                        <div class="answer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg><div>Yes, on Saturday from 10am.<small>Answer from the agency, via latrovu</small></div></div>
+                    </div>
+                </div>
+                <a class="story-link" href="/en/beispiel/suchen/">See an example listing</a>
+            </article>
+        </section>
+        </div>
+    </section>
+
+    <div class="page below-hero">
         <ul class="keys" aria-label="What makes latrovu different">
-            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#tag"></use></svg><strong>Affordable</strong><span>Free for seekers.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#gift"></use></svg><strong>Free</strong><span>For seekers.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#tag"></use></svg><strong>Affordable</strong><span>Fair prices for providers.</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bolt"></use></svg><strong>Fast</strong><span>New listings right away.</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cycle"></use></svg><strong>Automatic</strong><span>Questions and viewings handled.</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#swiss"></use></svg><strong>In Switzerland</strong><span>Servers, data and AI.</span></li>
@@ -66,8 +107,10 @@
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#globe"></use></svg><strong>Any language</strong><span>Write the way you speak.</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#compass"></use></svg><strong>Independent</strong><span>No portal, no corporation.</span></li>
         </ul>
-    </main>
+    </div>
+</main>
 
+<div class="page">
     <footer class="site-footer">
         <span>Te la trovo. © 2026 latrovu</span>
         <nav aria-label="Legal">

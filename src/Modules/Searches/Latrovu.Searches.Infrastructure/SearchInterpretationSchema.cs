@@ -1,10 +1,15 @@
+using System.Text.Json;
 using Latrovu.BuildingBlocks.Ai;
+using Latrovu.Core.Listings;
 
 namespace Latrovu.Searches.Infrastructure;
 
 public static class SearchInterpretationSchema
 {
-    public static readonly JsonResponseSchema Value = new("search_interpretation", JsonSchemaSealer.Seal(Json));
+    private const string MustHavesPlaceholder = "\"__MUST_HAVES__\"";
+
+    public static readonly JsonResponseSchema Value =
+        new("search_interpretation", JsonSchemaSealer.Seal(Json.Replace(MustHavesPlaceholder, JsonSerializer.Serialize(ListingFeatures.All))));
 
     private const string Json = """
         {
@@ -36,7 +41,7 @@ public static class SearchInterpretationSchema
                 "priceMaxChf": { "type": ["number", "null"] },
                 "livingAreaMinM2": { "type": ["number", "null"] },
                 "availableFrom": { "type": ["string", "null"] },
-                "mustHaves": { "type": "array", "items": { "type": "string" } },
+                "mustHaves": { "type": "array", "items": { "enum": "__MUST_HAVES__" } },
                 "notes": { "type": ["string", "null"] }
               },
               "required": ["offerType", "places", "roomsMin", "roomsMax", "priceMaxChf", "livingAreaMinM2", "availableFrom", "mustHaves", "notes"]

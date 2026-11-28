@@ -44,6 +44,8 @@ public sealed class SearchesDatabaseSchema(NpgsqlDataSource dataSource, ILogger<
             updated_at         timestamptz NOT NULL DEFAULT now()
         );
         CREATE INDEX IF NOT EXISTS ix_matchable_listings_location ON matchable_listings USING gist (location);
+        ALTER TABLE matchable_listings ADD COLUMN IF NOT EXISTS features text[];
+        ALTER TABLE matchable_listings ADD COLUMN IF NOT EXISTS denied_features text[];
         CREATE TABLE IF NOT EXISTS processed_search_requests (
             source_id    text PRIMARY KEY,
             processed_at timestamptz NOT NULL DEFAULT now()
